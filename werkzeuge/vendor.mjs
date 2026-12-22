@@ -16,6 +16,6 @@ export { live } from 'lit-html/directives/live.js';`, 'vendor/lit.js');
 await buendeln(`
 export { initializeApp } from 'firebase/app';
 export { getAuth, onAuthStateChanged, signInWithPopup, signInWithCredential, GoogleAuthProvider, signOut, connectAuthEmulator } from 'firebase/auth';
-export { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, connectFirestoreEmulator, collection, doc, onSnapshot, query, where, documentId, writeBatch, deleteField, clearIndexedDbPersistence, terminate } from 'firebase/firestore';`, 'vendor/firebase.js');
+export { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, connectFirestoreEmulator, collection, doc, onSnapshot, query, where, documentId, writeBatch, deleteField, FieldPath, getDocsFromServer, runTransaction, clearIndexedDbPersistence, terminate } from 'firebase/firestore';`, 'vendor/firebase.js');
 
 await copyFile('node_modules/@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2', 'fonts/figtree.woff2');

@@ -2,11 +2,20 @@
 import test, { before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { umgebung } from './hilfe.mjs';
+import { STARTREZEPTE } from '../js/startrezepte.js';
+import { iso, plusTage, zutatKey } from '../js/logik.js';
 
 const DB = 'http://127.0.0.1:8088/v1/projects/demo-essensplan/databases/(default)/documents/';
 const admin = { authorization: 'Bearer owner', 'content-type': 'application/json' };
 const FRAU = 'person1@example.com', MANN = 'person2@example.com', FREMD = 'fremd@example.com';
 let u, a, b;
+const HEUTE = iso(new Date());
+const wert = x => x === null ? { nullValue: null } : typeof x === 'string' ? { stringValue: x } : typeof x === 'boolean' ? { booleanValue: x } : typeof x === 'number' ? { doubleValue: x }
+  : Array.isArray(x) ? { arrayValue: { values: x.map(wert) } } : { mapValue: { fields: felder(x) } };
+const felder = o => Object.fromEntries(Object.entries(o).map(([k, w]) => [k, wert(w)]));
+const lege = async (pfad, d) => { const r = await fetch(DB + pfad.split('/').map(encodeURIComponent).join('/'), { method: 'PATCH', headers: admin, body: JSON.stringify({ fields: felder(d) }) }); assert.ok(r.ok, await r.text()); };
+const ids = async c => ((await (await fetch(DB + c + '?pageSize=300', { headers: admin })).json()).documents || []).map(d => decodeURIComponent(d.name.split('/').at(-1)));
+const leeren = async () => { for (const c of ['rezepte', 'plan', 'haken', 'eigene', 'einstellungen', 'personen']) for (const id of await ids(c)) await fetch(DB + c + '/' + encodeURIComponent(id), { method: 'DELETE', headers: admin }); };
 const anmelden = async email => {
   const s = await u.geraet();
   await s.goto(u.url + '?emulator');
@@ -43,6 +52,42 @@ test('Fremdes Konto sieht nur den Hinweis mit seiner Adresse', async () => {
   await s.getByText('nicht freigeschaltet').waitFor();
   await s.getByText(FREMD).waitFor();
   assert.equal(await s.locator('main').count(), 0);
+});
+
+test('Umzug: Daten der ersten Fassung bleiben vollständig erhalten, auch bei zwei Geräten zugleich', async () => {
+  await leeren();
+  const key = zutatKey('Möhren', 'g'), essen = r => ({ rezept: r, text: null, portionen: null, ausgefallen: false });
+  for (const [id, r] of Object.entries(STARTREZEPTE)) await lege('rezepte/' + id, id === 'pfannkuchen' ? { ...r, sterne: { alt1: { lecker: 5 } } } : r);
+  await lege('plan/' + plusTage(HEUTE, -3), { mittag: essen('pfannkuchen') });
+  await lege('plan/' + plusTage(HEUTE, 1), { mittag: essen('spaghetti-bolognese'), abend: essen('tomatensuppe') });
+  await lege('haken/' + key, { art: 'gekauft', wer: 'alt1', fuer: { [plusTage(HEUTE, 1) + '_mittag']: 200, [plusTage(HEUTE, 1) + '_abend']: 100 } });
+  await lege('eigene/e1', { name: 'Windeln', erledigt: false, zeit: 1 });
+  await lege('personen/alt1', { name: 'Altname' });
+  await lege('einstellungen/allgemein', { tage: 3 });
+  const [x, y] = await Promise.all([anmelden(FRAU), anmelden(MANN)]);
+  for (const s of [x, y]) {
+    await s.waitForSelector('main');
+    await s.goto(u.url + '?emulator#einkauf');
+    await s.locator('.einkauf').getByText('Windeln').waitFor();
+    await s.locator('.chip[aria-pressed=true]', { hasText: '3 Tage' }).waitFor();
+    await s.locator('.ware.fertig', { hasText: 'Möhren' }).getByText('abgehakt von Altname').waitFor();
+    await s.goto(u.url + '?emulator#rezepte');
+    await s.locator('.rezepte li').first().waitFor();
+    assert.equal(await s.locator('.rezepte li').count(), Object.keys(STARTREZEPTE).length);
+    assert.match(await s.locator('.rezepte li', { hasText: 'Pfannkuchen' }).innerText(), /5[\s\S]*vor 3 Tagen gekocht/);
+  }
+  assert.deepEqual(await ids('rezepte'), ['sammel-1']);
+  assert.ok((await ids('plan')).every(id => id.length === 7));
+  for (const c of ['haken', 'eigene', 'personen']) assert.deepEqual(await ids(c), []);
+  const t = plusTage(HEUTE, 1);
+  await lege('plan/' + t, { fruehstueck: essen('haferbrei-apfel') });
+  await y.goto(u.url + '?emulator#woche');
+  for (let i = 0; i < 50 && (await ids('plan')).some(id => id.length > 7); i++) await y.waitForTimeout(200);
+  assert.ok((await ids('plan')).every(id => id.length === 7), 'Nachzügler umgezogen');
+  const tag = (await (await fetch(DB + 'plan/' + t.slice(0, 7), { headers: admin })).json()).fields[t].mapValue.fields;
+  assert.deepEqual(Object.keys(tag).sort(), ['abend', 'fruehstueck', 'mittag']);
+  await x.context().close(); await y.context().close();
+  await leeren();
 });
 
 test('Startrezepte laden, zweites Gerät sieht alles sofort', async () => {
@@ -85,6 +130,19 @@ test('Verschieben und Entfernen wirkt auf dem anderen Gerät', async () => {
   await b.locator(`[data-slot="${id}"].leer`).waitFor();
   await a.getByText('Rückgängig').click();
   await b.locator(`[data-slot="${id}"]:not(.leer)`).waitFor();
+});
+
+test('Ein Start liest nur wenige Dokumente, auch mit einem Jahr Verlauf und 200 Rezepten', async () => {
+  const jahr = {};
+  for (let i = -365; i < 0; i++) { const t = plusTage(HEUTE, i); (jahr[t.slice(0, 7)] ||= {})[t] = { mittag: { rezept: 'pfannkuchen', text: null, portionen: null, ausgefallen: false } }; }
+  delete jahr[HEUTE.slice(0, 7)];
+  for (const [m, d] of Object.entries(jahr)) await lege('plan/' + m, d);
+  await lege('rezepte/sammel-2', Object.fromEntries(Array.from({ length: 175 }, (_, i) => ['r' + i, { ...STARTREZEPTE['pfannkuchen'], name: 'Rezept ' + i }])));
+  const n = (await ids('rezepte')).length + (await ids('plan')).length + (await ids('einstellungen')).length;
+  console.log(`# Dokumente je Start: ${n}`);
+  assert.ok(n <= 21, String(n));
+  await b.goto(u.url + '?emulator#rezepte');
+  await b.waitForFunction(() => document.querySelectorAll('.rezepte li').length === 200);
 });
 
 test('Abmelden zeigt wieder nur die Anmeldung', async () => {

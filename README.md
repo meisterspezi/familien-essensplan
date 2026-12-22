@@ -21,6 +21,10 @@ Die App ist mit dem Firebase-Projekt in `config.js` verbunden. Steht dort `null`
 
 Es gibt keinen Bauschritt: Was auf `main` liegt, geht über GitHub Pages online. Kommt eine neue Datei dazu, die offline nötig ist, gehört sie in die Liste in `sw.js`.
 
+## Sparsam mit Zugriffen
+
+Firestore zählt jedes gelesene Dokument, kostenlos sind 50.000 pro Tag. Deshalb liegen bis zu 150 Rezepte in einem Dokument (`rezepte/sammel-1`), je ein Monat Wochenplan in einem (`plan/2027-01`) und der Rest in vier Dokumenten unter `einstellungen`. Ein App-Start liest so auch nach einem Jahr rund 20 Dokumente. Geschrieben wird immer nur das geänderte Feld.
+
 ## Prüfen
 
 ```
