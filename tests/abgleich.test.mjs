@@ -16,6 +16,13 @@ const felder = o => Object.fromEntries(Object.entries(o).map(([k, w]) => [k, wer
 const lege = async (pfad, d) => { const r = await fetch(DB + pfad.split('/').map(encodeURIComponent).join('/'), { method: 'PATCH', headers: admin, body: JSON.stringify({ fields: felder(d) }) }); assert.ok(r.ok, await r.text()); };
 const ids = async c => ((await (await fetch(DB + c + '?pageSize=300', { headers: admin })).json()).documents || []).map(d => decodeURIComponent(d.name.split('/').at(-1)));
 const leeren = async () => { for (const c of ['rezepte', 'plan', 'haken', 'eigene', 'einstellungen', 'personen']) for (const id of await ids(c)) await fetch(DB + c + '/' + encodeURIComponent(id), { method: 'DELETE', headers: admin }); };
+const essen = r => ({ rezept: r, text: null, portionen: null, ausgefallen: false });
+const zurueck = w => 'mapValue' in w ? Object.fromEntries(Object.entries(w.mapValue.fields || {}).map(([k, x]) => [k, zurueck(x)])) : 'arrayValue' in w ? (w.arrayValue.values || []).map(zurueck)
+  : 'integerValue' in w ? Number(w.integerValue) : Object.values(w)[0];
+const dok = async pfad => { const j = await (await fetch(DB + pfad, { headers: admin })).json(); return j.fields && zurueck({ mapValue: j }); };
+const aktuell = () => dok('einstellungen/aktuell');
+const bis = async f => { for (let i = 0; i < 75; i++) { if (await f()) return; await new Promise(r => setTimeout(r, 200)); } assert.fail('Zeit abgelaufen: ' + f); };
+const zugriffe = s => s.evaluate(() => ({ ...window.zugriffe }));
 const anmelden = async email => {
   const s = await u.geraet();
   await s.goto(u.url + '?emulator');
@@ -56,7 +63,7 @@ test('Fremdes Konto sieht nur den Hinweis mit seiner Adresse', async () => {
 
 test('Umzug: Daten der ersten Fassung bleiben vollständig erhalten, auch bei zwei Geräten zugleich', async () => {
   await leeren();
-  const key = zutatKey('Möhren', 'g'), essen = r => ({ rezept: r, text: null, portionen: null, ausgefallen: false });
+  const key = zutatKey('Möhren', 'g');
   for (const [id, r] of Object.entries(STARTREZEPTE)) await lege('rezepte/' + id, id === 'pfannkuchen' ? { ...r, sterne: { alt1: { lecker: 5 } } } : r);
   await lege('plan/' + plusTage(HEUTE, -3), { mittag: essen('pfannkuchen') });
   await lege('plan/' + plusTage(HEUTE, 1), { mittag: essen('spaghetti-bolognese'), abend: essen('tomatensuppe') });
@@ -77,16 +84,51 @@ test('Umzug: Daten der ersten Fassung bleiben vollständig erhalten, auch bei zw
     assert.match(await s.locator('.rezepte li', { hasText: 'Pfannkuchen' }).innerText(), /5[\s\S]*vor 3 Tagen gekocht/);
   }
   assert.deepEqual(await ids('rezepte'), ['sammel-1']);
-  assert.ok((await ids('plan')).every(id => id.length === 7));
+  assert.deepEqual(await ids('einstellungen'), ['aktuell']);
+  assert.ok((await ids('plan')).every(id => id < HEUTE.slice(0, 7) && id.length === 7));
   for (const c of ['haken', 'eigene', 'personen']) assert.deepEqual(await ids(c), []);
-  const t = plusTage(HEUTE, 1);
-  await lege('plan/' + t, { fruehstueck: essen('haferbrei-apfel') });
-  await y.goto(u.url + '?emulator#woche');
-  for (let i = 0; i < 50 && (await ids('plan')).some(id => id.length > 7); i++) await y.waitForTimeout(200);
-  assert.ok((await ids('plan')).every(id => id.length === 7), 'Nachzügler umgezogen');
-  const tag = (await (await fetch(DB + 'plan/' + t.slice(0, 7), { headers: admin })).json()).fields[t].mapValue.fields;
-  assert.deepEqual(Object.keys(tag).sort(), ['abend', 'fruehstueck', 'mittag']);
   await x.context().close(); await y.context().close();
+  await leeren();
+});
+
+test('Umzug der zweiten Fassung, danach Nachzügler aus einem alten Fenster', async () => {
+  await leeren();
+  const t = plusTage(HEUTE, 1), alt = plusTage(HEUTE, -40), { pfannkuchen, tomatensuppe, ...rest } = STARTREZEPTE;
+  const plan = { [alt.slice(0, 7)]: { [alt]: { mittag: essen('pfannkuchen') } } };
+  (plan[HEUTE.slice(0, 7)] ||= {})[HEUTE] = { abend: essen('tomatensuppe') };
+  (plan[t.slice(0, 7)] ||= {})[t] = { mittag: essen('pfannkuchen') };
+  for (const [m, d] of Object.entries(plan)) await lege('plan/' + m, d);
+  await lege('rezepte/sammel-1', { ...rest, pfannkuchen });
+  await lege('rezepte/sammel-2', { tomatensuppe });
+  await lege('einstellungen/allgemein', { format: 2, tage: 3 });
+  await lege('einstellungen/eigene', { e1: { name: 'Windeln', erledigt: false, zeit: 1 } });
+  await lege('einstellungen/personen', { alt1: { name: 'Altname' } });
+  const s = await anmelden(FRAU);
+  await s.waitForSelector('main');
+  let k = await aktuell();
+  assert.equal(k.format, 3);
+  assert.deepEqual(k.allgemein, { tage: 3 });
+  assert.equal(k.eigene.e1.name, 'Windeln');
+  assert.equal(k.personen.alt1.name, 'Altname');
+  assert.deepEqual(k.plan, { [HEUTE]: { abend: essen('tomatensuppe') }, [t]: { mittag: essen('pfannkuchen') } });
+  assert.deepEqual(Object.keys(k.stand).sort(), [alt.slice(0, 7), 'sammel-1', 'sammel-2'].sort());
+  assert.deepEqual(await ids('einstellungen'), ['aktuell']);
+  assert.deepEqual(await ids('plan'), [alt.slice(0, 7)]);
+  await s.goto(u.url + '?emulator#rezepte');
+  await s.waitForFunction(n => document.querySelectorAll('.rezepte li').length === n, Object.keys(STARTREZEPTE).length);
+  assert.match(await s.locator('.rezepte li', { hasText: 'Pfannkuchen' }).innerText(), /gekocht/);
+
+  await lege('einstellungen/allgemein', { format: 2 });
+  await lege('plan/' + t.slice(0, 7), { [t]: { fruehstueck: essen('haferbrei-apfel') } });
+  await lege('einstellungen/eigene', { e2: { name: 'Seife', erledigt: false, zeit: 2 } });
+  await s.evaluate(() => localStorage.removeItem('essensplan-geprueft'));
+  await s.reload();
+  await bis(async () => (await ids('einstellungen')).length === 1);
+  k = await aktuell();
+  assert.deepEqual(Object.keys(k.plan[t]).sort(), ['fruehstueck', 'mittag']);
+  assert.deepEqual(Object.keys(k.eigene).sort(), ['e1', 'e2']);
+  assert.equal(k.plan[HEUTE].abend.rezept, 'tomatensuppe');
+  await s.context().close();
   await leeren();
 });
 
@@ -132,17 +174,56 @@ test('Verschieben und Entfernen wirkt auf dem anderen Gerät', async () => {
   await b.locator(`[data-slot="${id}"]:not(.leer)`).waitFor();
 });
 
-test('Ein Start liest nur wenige Dokumente, auch mit einem Jahr Verlauf und 200 Rezepten', async () => {
-  const jahr = {};
-  for (let i = -365; i < 0; i++) { const t = plusTage(HEUTE, i); (jahr[t.slice(0, 7)] ||= {})[t] = { mittag: { rezept: 'pfannkuchen', text: null, portionen: null, ausgefallen: false } }; }
-  delete jahr[HEUTE.slice(0, 7)];
-  for (const [m, d] of Object.entries(jahr)) await lege('plan/' + m, d);
-  await lege('rezepte/sammel-2', Object.fromEntries(Array.from({ length: 175 }, (_, i) => ['r' + i, { ...STARTREZEPTE['pfannkuchen'], name: 'Rezept ' + i }])));
-  const n = (await ids('rezepte')).length + (await ids('plan')).length + (await ids('einstellungen')).length;
-  console.log(`# Dokumente je Start: ${n}`);
-  assert.ok(n <= 21, String(n));
+test('Mehrmals abhaken kostet einen Schreibvorgang, zurückgenommen keinen', async () => {
+  for (const s of [a, b]) { await s.goto(u.url + '?emulator#einkauf'); await s.waitForSelector('.einkauf .ware'); }
+  await a.waitForTimeout(4000);
+  const [va, vb] = [await zugriffe(a), await zugriffe(b)], n = await b.locator('.einkauf .ware').count();
+  for (let i = 0; i < 5; i++) await a.locator('.einkauf .ware:not(.fertig) [role=checkbox]').first().click();
+  await b.waitForFunction(x => document.querySelectorAll('.einkauf .ware').length === x - 5, n);
+  await a.waitForTimeout(1000);
+  assert.equal((await zugriffe(a)).geschrieben - va.geschrieben, 1);
+  assert.equal((await zugriffe(b)).gelesen - vb.gelesen, 1);
+  await a.locator('.einkauf .ware:not(.fertig) [role=checkbox]').first().click();
+  await a.getByText('Rückgängig').click();
+  await a.waitForTimeout(4500);
+  assert.equal((await zugriffe(a)).geschrieben - va.geschrieben, 1);
+  assert.equal(await a.locator('.einkauf .ware').count(), n - 5);
+});
+
+test('Sofort nach dem Abhaken geschlossen: nichts geht verloren', async () => {
+  const n = await b.locator('.einkauf .ware').count();
+  await a.locator('.einkauf .ware:not(.fertig) [role=checkbox]').first().click();
+  await a.goto('about:blank');
+  await a.goto(u.url + '?emulator#einkauf');
+  await b.waitForFunction(x => document.querySelectorAll('.einkauf .ware').length === x - 1, n);
+  await a.waitForFunction(x => document.querySelectorAll('.einkauf .ware').length === x - 1, n);
+});
+
+test('Vergangene Monate wandern ins Archiv und bleiben sichtbar', async () => {
+  const alt = plusTage(HEUTE, -45), k = await aktuell();
+  await lege('einstellungen/aktuell', { ...k, plan: { ...k.plan, [alt]: { mittag: essen('pfannkuchen') } } });
+  await bis(async () => !(await aktuell()).plan[alt]);
+  assert.ok((await dok('plan/' + alt.slice(0, 7)))[alt].mittag);
+  assert.ok((await aktuell()).stand[alt.slice(0, 7)].v >= 1);
+  for (const s of [a, b]) { await s.goto(u.url + '?emulator#rezepte'); await s.locator('.rezepte li', { hasText: /vor \d+ (Tagen|Wochen)|gekocht/ }).first().waitFor(); }
+});
+
+test('Ein Start liest ein Dokument, auch mit einem Jahr Verlauf und 200 Rezepten', async () => {
+  const k = await aktuell(), jahr = {};
+  for (let i = -365; i < 0; i++) { const t = plusTage(HEUTE, i); if (t.slice(0, 7) < HEUTE.slice(0, 7)) (jahr[t.slice(0, 7)] ||= {})[t] = { mittag: essen('pfannkuchen') }; }
+  for (const [m, d] of Object.entries(jahr)) { await lege('plan/' + m, d); k.stand[m] = { v: 90, t: 'x' }; }
+  await lege('rezepte/sammel-2', Object.fromEntries(Array.from({ length: 175 }, (_, i) => ['r' + i, { ...STARTREZEPTE.pfannkuchen, name: 'Rezept ' + i }])));
+  k.stand['sammel-2'] = { v: 1, t: 'x' };
+  await lege('einstellungen/aktuell', k);
   await b.goto(u.url + '?emulator#rezepte');
   await b.waitForFunction(() => document.querySelectorAll('.rezepte li').length === 200);
+  await b.waitForTimeout(2000);
+  await b.reload();
+  await b.waitForFunction(() => document.querySelectorAll('.rezepte li').length === 200);
+  await b.waitForTimeout(3000);
+  const z = await zugriffe(b);
+  console.log('# Zugriffe beim Start:', JSON.stringify(z));
+  assert.deepEqual(z, { gelesen: 1, geschrieben: 0 });
 });
 
 test('Abmelden zeigt wieder nur die Anmeldung', async () => {

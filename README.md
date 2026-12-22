@@ -23,7 +23,14 @@ Es gibt keinen Bauschritt: Was auf `main` liegt, geht über GitHub Pages online.
 
 ## Sparsam mit Zugriffen
 
-Firestore zählt jedes gelesene Dokument, kostenlos sind 50.000 pro Tag. Deshalb liegen bis zu 150 Rezepte in einem Dokument (`rezepte/sammel-1`), je ein Monat Wochenplan in einem (`plan/2027-01`) und der Rest in vier Dokumenten unter `einstellungen`. Ein App-Start liest so auch nach einem Jahr rund 20 Dokumente. Geschrieben wird immer nur das geänderte Feld.
+Firestore zählt jedes gelesene und geschriebene Dokument, kostenlos sind pro Tag 50.000 Lese- und 20.000 Schreibzugriffe.
+
+- `einstellungen/aktuell` enthält alles, was sich täglich ändert: Plan ab diesem Monat, Haken, eigene Artikel, Namen, Einstellungen. Nur dieses Dokument wird bei jedem Start gelesen.
+- Rezepte (`rezepte/sammel-1`, bis zu 150 je Dokument) und vergangene Monate (`plan/2027-01`) liegen als Kopie auf dem Gerät. Unter `stand` in `aktuell` steht zu jedem eine Versionsnummer. Neu gelesen wird nur, was sich geändert hat.
+- Änderungen werden drei Sekunden gesammelt und zusammen geschrieben, nur die geänderten Felder. Was sich gleich wieder aufhebt, wird nicht geschrieben.
+- Nach einer Minute im Hintergrund endet die Beobachtung.
+
+Ein Start kostet so einen Lesezugriff und einen für die Zugangsprüfung in `firestore.rules`.
 
 ## Prüfen
 

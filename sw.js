@@ -1,5 +1,5 @@
 // Offline-Start: Mit Empfang kommt immer die neueste Fassung, ohne Empfang die zuletzt geladene.
-const LAGER = 'essensplan-v1';
+const LAGER = 'essensplan-v2';
 const DATEIEN = ['./', 'index.html', 'app.css', 'config.js', 'js/app.js', 'js/logik.js', 'js/startrezepte.js', 'js/speicher-lokal.js',
   'js/speicher-firebase.js', 'vendor/lit.js', 'vendor/firebase.js', 'fonts/figtree.woff2', 'icons/icon.svg', 'icons/icon-192.png', 'manifest.webmanifest'];
 
