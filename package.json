@@ -7,6 +7,7 @@
     "vendor": "node werkzeuge/vendor.mjs",
     "test": "node --test tests/logik.test.mjs",
     "test:oberflaeche": "node --test tests/oberflaeche.test.mjs",
+    "test:sicherung": "node --test tests/sicherung.test.mjs",
     "test:abgleich": "firebase emulators:exec --only firestore,auth --project demo-essensplan \"node --test tests/abgleich.test.mjs\""
   },
   "devDependencies": {

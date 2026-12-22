@@ -32,12 +32,19 @@ Firestore zählt jedes gelesene und geschriebene Dokument, kostenlos sind pro Ta
 
 Ein Start kostet so einen Lesezugriff und einen für die Zugangsprüfung in `firestore.rules`.
 
+## Sicherung
+
+`werkzeuge/sicherung/Code.gs` läuft als Google Apps Script im Konto des Datenbank-Besitzers und legt nachts eine Datei im Drive-Ordner „Familien-Essensplan Sicherungen“ ab, wenn sich etwas geändert hat. Es bleiben die 30 neuesten Dateien und die erste jedes Monats. Schlüssel oder Passwörter gibt es dabei nicht, das Skript nutzt die Berechtigung des Kontos. Wiederherstellen: in der App unter Einstellungen „Sicherung einspielen“.
+
+Neu einrichten: unter script.google.com ein Projekt anlegen, beide Dateien aus dem Ordner übernehmen, einmal `einrichten` ausführen und den Zugriff erlauben.
+
 ## Prüfen
 
 ```
 npm install
 npm test                    # Rechenregeln
 npm run test:oberflaeche    # Bedienung im Browser
+npm run test:sicherung      # Sicherungsskript mit nachgebauten Google-Diensten
 npm run test:abgleich       # Regeln, Anmeldung und zwei Geräte, braucht Java
 ```
 
