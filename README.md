@@ -14,7 +14,7 @@ Die App ist mit dem Firebase-Projekt in `config.js` verbunden. Steht dort `null`
 | `js/logik.js` | Rechenregeln: Einkaufsliste, Wochenvorschlag, „zuletzt gekocht“, Bewertung |
 | `js/app.js`, `app.css` | Oberfläche |
 | `js/speicher-firebase.js`, `js/speicher-lokal.js` | Datenbank und Testmodus mit gleicher Schnittstelle |
-| `js/startrezepte.js` | 25 Startrezepte und Beispielwoche, Mengen und Zeiten geschätzt |
+| `js/startrezepte.js` | Startrezepte und Beispielwoche, Mengen und Zeiten geschätzt. Neue Einträge bietet die App unter „Rezepte“ zum Übernehmen an |
 | `firestore.rules` | Zugriffsregeln der Datenbank |
 | `sw.js` | Start ohne Empfang |
 | `vendor/`, `fonts/` | mitgelieferte Bibliotheken und Schrift |

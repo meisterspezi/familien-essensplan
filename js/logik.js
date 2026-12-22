@@ -8,7 +8,7 @@ export const ABTEILUNGEN = ['Obst & Gemüse', 'Brot & Backwaren', 'Fleisch & Wur
   'Trockenwaren & Gläser', 'Tiefkühl', 'Getränke', 'Sonstiges'];
 export const EINHEITEN = ['g', 'kg', 'ml', 'l', 'Stück', 'Dose', 'Glas', 'Bund', 'Päckchen', 'EL', 'TL', 'Prise', ''];
 export const VORRAT = ['Salz', 'Pfeffer', 'Öl', 'Essig', 'Weizenmehl', 'Vollkornmehl', 'Zucker', 'Gemüsebrühe', 'Oregano',
-  'Paprikapulver', 'Zimt', 'Lorbeerblätter', 'Tomatenmark', 'Butter', 'Marmelade', 'Trockenhefe', 'Zitronensaft', 'Sesammus', 'Senf'];
+  'Paprikapulver', 'Zimt', 'Lorbeerblätter', 'Tomatenmark', 'Butter', 'Marmelade', 'Trockenhefe', 'Zitronensaft', 'Sesammus', 'Senf', 'Honig', 'Currypulver, mild'];
 
 /* ---------- Datum: immer Ortszeit, als Text JJJJ-MM-TT ---------- */
 export const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -139,6 +139,12 @@ export function verlauf(plan, heute) {
     if (datum < heute) { e.zuletzt = datum; e.anzahl++; } else e.naechstes ||= datum;
   }
   return v;
+}
+
+// Mitgelieferte Rezepte, die in der Datenbank noch fehlen. Gelöschte sind dort nur archiviert und kommen nicht wieder.
+export function neueRezepte(vorlagen, rezepte) {
+  const namen = new Set(Object.values(rezepte).map(r => r.name?.trim().toLowerCase()));
+  return Object.entries(vorlagen).filter(([id, r]) => !(id in rezepte) && !namen.has(r.name.toLowerCase()));
 }
 
 export function bewertung(rezept) {

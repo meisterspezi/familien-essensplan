@@ -81,7 +81,7 @@ test('Umzug: Daten der ersten Fassung bleiben vollständig erhalten, auch bei zw
     await s.goto(u.url + '?emulator#rezepte');
     await s.locator('.rezepte li').first().waitFor();
     assert.equal(await s.locator('.rezepte li').count(), Object.keys(STARTREZEPTE).length);
-    assert.match(await s.locator('.rezepte li', { hasText: 'Pfannkuchen' }).innerText(), /5[\s\S]*vor 3 Tagen gekocht/);
+    assert.match(await s.locator('.rezepte li', { hasText: 'Pfannkuchen mit Käse' }).innerText(), /5[\s\S]*vor 3 Tagen gekocht/);
   }
   assert.deepEqual(await ids('rezepte'), ['sammel-1']);
   assert.deepEqual(await ids('einstellungen'), ['aktuell']);
@@ -116,7 +116,7 @@ test('Umzug der zweiten Fassung, danach Nachzügler aus einem alten Fenster', as
   assert.deepEqual(await ids('plan'), [alt.slice(0, 7)]);
   await s.goto(u.url + '?emulator#rezepte');
   await s.waitForFunction(n => document.querySelectorAll('.rezepte li').length === n, Object.keys(STARTREZEPTE).length);
-  assert.match(await s.locator('.rezepte li', { hasText: 'Pfannkuchen' }).innerText(), /gekocht/);
+  assert.match(await s.locator('.rezepte li', { hasText: 'Pfannkuchen mit Käse' }).innerText(), /gekocht/);
 
   await lege('einstellungen/allgemein', { format: 2 });
   await lege('plan/' + t.slice(0, 7), { [t]: { fruehstueck: essen('haferbrei-apfel') } });
@@ -129,6 +129,30 @@ test('Umzug der zweiten Fassung, danach Nachzügler aus einem alten Fenster', as
   assert.deepEqual(Object.keys(k.eigene).sort(), ['e1', 'e2']);
   assert.equal(k.plan[HEUTE].abend.rezept, 'tomatensuppe');
   await s.context().close();
+  await leeren();
+});
+
+test('Neue Rezepte kommen in eine vorhandene Datenbank, ohne Vorhandenes anzufassen', async () => {
+  await leeren();
+  const { pfannkuchen, tomatensuppe, nudelsalat, 'spaghetti-bolognese': bolognese } = STARTREZEPTE, t = plusTage(HEUTE, 1);
+  const vorher = { pfannkuchen: { ...pfannkuchen, name: 'Omas Pfannkuchen', sterne: { alt1: { lecker: 5 } } }, tomatensuppe: { ...tomatensuppe, archiviert: true }, nudelsalat,
+    eigenes: { ...bolognese, sterne: { alt1: { gesund: 4 } } } };
+  const plan = { [t]: { mittag: essen('eigenes') } };
+  await lege('rezepte/sammel-1', vorher);
+  await lege('einstellungen/aktuell', { format: 3, stand: { 'sammel-1': { v: 1, t: 'x' } }, plan });
+  const [x, y] = await Promise.all([anmelden(FRAU), anmelden(MANN)]);
+  for (const s of [x, y]) { await s.waitForSelector('main'); await s.goto(u.url + '?emulator#rezepte'); await s.waitForSelector('#uebernehmen'); }
+  await Promise.all([x.click('#uebernehmen'), y.click('#uebernehmen')]);
+  // Sichtbar sind alle bis auf die gelöschte Tomatensuppe; das eigene Rezept ersetzt das gleichnamige mitgelieferte.
+  const soll = Object.keys(STARTREZEPTE).length - 1;
+  for (const s of [x, y]) { await s.waitForFunction(n => document.querySelectorAll('.rezepte li').length === n, soll); assert.equal(await s.locator('#uebernehmen').count(), 0); }
+  await bis(async () => Object.keys(await dok('rezepte/sammel-1')).length === soll + 1);
+  await x.waitForTimeout(5000);
+  const nachher = await dok('rezepte/sammel-1');
+  for (const [id, r] of Object.entries(vorher)) assert.deepEqual(nachher[id], r, id);
+  assert.ok(!('spaghetti-bolognese' in nachher));
+  assert.deepEqual((await aktuell()).plan, plan);
+  await x.context().close(); await y.context().close();
   await leeren();
 });
 
@@ -215,11 +239,12 @@ test('Ein Start liest ein Dokument, auch mit einem Jahr Verlauf und 200 Rezepten
   await lege('rezepte/sammel-2', Object.fromEntries(Array.from({ length: 175 }, (_, i) => ['r' + i, { ...STARTREZEPTE.pfannkuchen, name: 'Rezept ' + i }])));
   k.stand['sammel-2'] = { v: 1, t: 'x' };
   await lege('einstellungen/aktuell', k);
+  const n = 175 + Object.keys(STARTREZEPTE).length;
   await b.goto(u.url + '?emulator#rezepte');
-  await b.waitForFunction(() => document.querySelectorAll('.rezepte li').length === 200);
+  await b.waitForFunction(x => document.querySelectorAll('.rezepte li').length === x, n);
   await b.waitForTimeout(2000);
   await b.reload();
-  await b.waitForFunction(() => document.querySelectorAll('.rezepte li').length === 200);
+  await b.waitForFunction(x => document.querySelectorAll('.rezepte li').length === x, n);
   await b.waitForTimeout(3000);
   const z = await zugriffe(b);
   console.log('# Zugriffe beim Start:', JSON.stringify(z));
