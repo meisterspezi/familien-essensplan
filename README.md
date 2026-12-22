@@ -3,9 +3,9 @@
 Wochenplan für Frühstück, Mittag- und Abendessen mit Rezepten, Sternebewertung und Einkaufsliste. Eine Webseite für PC und Handy, die sich auf den Startbildschirm legen lässt und auch ohne Empfang startet.
 
 - App: https://meisterspezi.github.io/familien-essensplan/
-- Datenbank einrichten: [ANLEITUNG-FIREBASE.md](ANLEITUNG-FIREBASE.md)
+- Datenbank neu einrichten: [ANLEITUNG-FIREBASE.md](ANLEITUNG-FIREBASE.md)
 
-Solange in `config.js` keine Firebase-Daten stehen, läuft die App im Testmodus und speichert nur im jeweiligen Browser.
+Die App ist mit dem Firebase-Projekt in `config.js` verbunden. Steht dort `null`, läuft sie im Testmodus und speichert nur im jeweiligen Browser.
 
 ## Aufbau
 
