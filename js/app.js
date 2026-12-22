@@ -173,7 +173,14 @@ const chips = (werte, aktiv, setze) => html`<div class="chips">${werte.map(([k, 
 function rezeptZeile(id, r, v, klick) {
   return html`<li><button data-rezept=${id} @click=${klick}><strong>${r.name}</strong>${schnitt(r) === nothing ? html`<span></span>` : schnitt(r)}<span class="leise">${zeitText(r.aktiv || 0)} Arbeit, ${L.vorWann(v[id]?.zuletzt, heute())}</span></button></li>`;
 }
+function uebernehmen() {
+  const neu = L.neueRezepte(STARTREZEPTE, db.rezepte);
+  // Ohne Sterne und Archiv-Vermerk: So kann ein Gerät mit älterem Stand weder Bewertungen noch Löschungen überschreiben.
+  speicher.schreiben(neu.map(([id, { sterne, archiviert, ...d }]) => ({ c: 'rezepte', id, d })));
+  melde(`${neu.length} ${neu.length === 1 ? 'Rezept' : 'Rezepte'} hinzugefügt.`);
+}
 function rezepte() {
+  const neu = Object.keys(db.rezepte).length && navigator.onLine ? L.neueRezepte(STARTREZEPTE, db.rezepte).length : 0;
   const v = L.verlauf(db.plan, heute());
   const nach = { name: (a, b) => a[1].name.localeCompare(b[1].name, 'de'), sterne: (a, b) => (L.bewertung(b[1]).gesamt ?? 0) - (L.bewertung(a[1]).gesamt ?? 0),
     lange: (a, b) => (v[a[0]]?.zuletzt || '').localeCompare(v[b[0]]?.zuletzt || '') };
@@ -181,6 +188,7 @@ function rezepte() {
   return html`
     <div class="reihe"><input class="suche fuell" id="suche" type="search" aria-label="Rezept oder Zutat suchen" placeholder="Rezept oder Zutat suchen" .value=${live(ui.suche)} @input=${e => { ui.suche = e.target.value; zeichne(); }}>
       <button class="knopf haupt" id="neues-rezept" @click=${() => bearbeite(null)}>${icon('plus')} Neu</button></div>
+    ${neu ? html`<div class="hinweis reihe" style="margin-top:12px"><span class="fuell">${neu} ${neu === 1 ? 'neues Rezept ist' : 'neue Rezepte sind'} da. Eure Rezepte und Bewertungen bleiben, wie sie sind.</span><button class="knopf haupt" id="uebernehmen" @click=${uebernehmen}>Hinzufügen</button></div>` : nothing}
     ${chips([['', 'Alle'], ...SLOTS.map(s => [s, SLOT_NAMEN[s]])], ui.art, k => ui.art = k)}
     <label class="reihe leise" style="margin-bottom:12px">Sortiert nach <select class="feld" id="sortierung" style="width:auto" @change=${e => { ui.sortierung = e.target.value; zeichne(); }}>
       ${[['name', 'Name'], ['sterne', 'Bewertung'], ['lange', 'Lange nicht gekocht']].map(([k, n]) => html`<option value=${k} ?selected=${ui.sortierung === k}>${n}</option>`)}</select></label>

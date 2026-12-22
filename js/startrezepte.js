@@ -1,4 +1,5 @@
-// Startbestand: 25 einfache Rezepte für vier Portionen (zwei Erwachsene, zwei Kinder).
+// Startbestand: einfache Rezepte für vier Portionen (zwei Erwachsene, zwei Kinder).
+// Neue Einträge bietet die App unter „Rezepte“ zum Übernehmen an. Kennungen nie ändern, sonst entstehen Doppelte.
 // Mengen und Zeiten sind Schätzwerte und noch nicht probegekocht.
 // Zutat: [Name, Menge, Einheit, Abteilung]
 const O = 'Obst & Gemüse', B = 'Brot & Backwaren', F = 'Fleisch & Wurst', I = 'Fisch', K = 'Kühlregal & Eier', T = 'Trockenwaren & Gläser', E = 'Tiefkühl';
@@ -102,6 +103,106 @@ export const STARTREZEPTE = {
   'gemuese-omelett': r('Gemüse-Omelett mit Brot', a, true, 20, 20, [
     ['Eier', 6, 'Stück', K], ['Milch', 50, 'ml', K], ['Paprika', 1, 'Stück', O], ['Champignons', 100, 'g', O], ['Käse, gerieben', 50, 'g', K], ['Öl', 1, 'EL', T], ['Vollkornbrot', 300, 'g', B], ['Salz', null, '', T], ['Pfeffer', null, '', T]],
     ['Paprika und Champignons klein schneiden und im Öl 5 Minuten braten.', 'Eier mit Milch, Salz und Pfeffer verquirlen und darübergießen.', 'Käse darüberstreuen und zugedeckt bei kleiner Hitze 8 bis 10 Minuten stocken lassen, bis das Ei durch und durch fest ist. Mit Brot servieren.']),
+
+  // Zweite Lieferung
+  'haferbrei-beeren': r('Haferbrei mit warmen Beeren', f, true, 10, 10, [
+    ['Haferflocken', 200, 'g', T], ['Milch', 800, 'ml', K], ['Beeren, tiefgekühlt', 250, 'g', E]],
+    ['Beeren in einem kleinen Topf aufkochen und 2 bis 3 Minuten sprudelnd kochen lassen.', 'Haferflocken und Milch unter Rühren aufkochen und 3 Minuten bei kleiner Hitze quellen lassen.', 'Brei auf Schüsseln verteilen und die Beeren daraufgeben.'],
+    'Vor dem Essen gut abkühlen lassen. Tiefgekühlte Beeren immer durchkochen, sie können Keime enthalten.'),
+  'ruehrei-brot-tomaten': r('Rührei mit Vollkornbrot und Tomaten', f, true, 15, 15, [
+    ['Eier', 6, 'Stück', K], ['Milch', 50, 'ml', K], ['Butter', 20, 'g', K], ['Vollkornbrot', 300, 'g', B], ['Tomaten', 3, 'Stück', O], ['Salz', null, '', T]],
+    ['Eier mit Milch und einer Prise Salz verquirlen.', 'Butter in einer Pfanne schmelzen. Eier hineingeben und bei mittlerer Hitze langsam zusammenschieben, bis nichts mehr flüssig ist.', 'Tomaten in Spalten schneiden und mit dem Brot dazu reichen.']),
+  'bananen-hafer-pfannkuchen': r('Kleine Bananen-Hafer-Pfannkuchen', f, true, 25, 25, [
+    ['Bananen', 3, 'Stück', O], ['Eier', 4, 'Stück', K], ['Haferflocken', 150, 'g', T], ['Milch', 100, 'ml', K], ['Öl', 2, 'EL', T], ['Naturjoghurt', 200, 'g', K]],
+    ['Bananen, Eier, Haferflocken und Milch pürieren. 5 Minuten quellen lassen.', 'Etwas Öl in einer beschichteten Pfanne erhitzen. Je Pfannkuchen 2 EL Teig hineingeben und bei mittlerer Hitze 2 Minuten je Seite backen.', 'Mit Joghurt servieren.'],
+    'Reife Bananen süßen genug, Zucker ist nicht nötig.'),
+  'quark-obst-hafer': r('Quark mit Obst und Haferflocken', f, false, 10, 10, [
+    ['Magerquark', 500, 'g', K], ['Milch', 100, 'ml', K], ['Bananen', 2, 'Stück', O], ['Äpfel', 1, 'Stück', O], ['Haferflocken', 120, 'g', T], ['Honig', 1, 'EL', T]],
+    ['Quark mit Milch und Honig cremig rühren.', 'Bananen in Scheiben schneiden, Apfel waschen und raspeln.', 'Obst und Haferflocken auf den Quark geben.']),
+  'brot-frischkaese-gurke': r('Vollkornbrot mit Frischkäse und Gurke', f, false, 5, 5, [
+    ['Vollkornbrot', 300, 'g', B], ['Frischkäse', 150, 'g', K], ['Gurken', 1, 'Stück', O], ['Äpfel', 2, 'Stück', O]],
+    ['Brot mit Frischkäse bestreichen und mit Gurkenscheiben belegen.', 'Äpfel in dünne Spalten schneiden und dazu essen.']),
+
+  'chili-ohne-fleisch': r('Mildes Chili mit Bohnen, Mais und Reis', m, true, 20, 40, [
+    ['Reis', 250, 'g', T], ['Kidneybohnen', 2, 'Dose', T], ['Mais', 1, 'Dose', T], ['Stückige Tomaten', 2, 'Dose', T], ['Paprika', 2, 'Stück', O], ['Möhren', 200, 'g', O], ['Zwiebeln', 1, 'Stück', O], ['Tomatenmark', 2, 'EL', T], ['Paprikapulver', 2, 'TL', T], ['Naturjoghurt', 150, 'g', K], ['Öl', 2, 'EL', T], ['Salz', null, '', T], ['Pfeffer', null, '', T]],
+    ['Zwiebel und Paprika würfeln, Möhren raspeln. Bohnen und Mais abgießen und abspülen.', 'Zwiebel, Paprika und Möhren im Öl 5 Minuten braten. Tomatenmark und Paprikapulver kurz unterrühren.', 'Tomaten zugeben und 15 Minuten köcheln lassen. Bohnen und Mais zugeben und weitere 5 Minuten kochen.', 'Inzwischen den Reis nach Packungsangabe kochen.', 'Chili abschmecken und mit Reis und einem Klecks Joghurt servieren.'],
+    'Ohne Schärfe kochen. Die Erwachsenen würzen am Tisch nach.'),
+  'nudelauflauf-brokkoli': r('Nudelauflauf mit Brokkoli', m, true, 20, 50, [
+    ['Vollkornnudeln', 350, 'g', T], ['Brokkoli', 500, 'g', O], ['Möhren', 200, 'g', O], ['Milch', 300, 'ml', K], ['Frischkäse', 150, 'g', K], ['Eier', 2, 'Stück', K], ['Käse, gerieben', 150, 'g', K], ['Salz', null, '', T], ['Pfeffer', null, '', T]],
+    ['Backofen auf 200 °C Ober-/Unterhitze vorheizen. Brokkoli in kleine Röschen teilen, Möhren in dünne Scheiben schneiden.', 'Nudeln in Salzwasser 2 Minuten kürzer als angegeben kochen. Das Gemüse die letzten 4 Minuten mitkochen. Alles abgießen und in eine Auflaufform geben.', 'Milch, Frischkäse, Eier, Salz und Pfeffer verquirlen und darübergießen. Mit Käse bestreuen.', '25 bis 30 Minuten backen, bis die Soße fest und der Käse goldbraun ist.'],
+    'Vor dem Essen etwas abkühlen lassen, innen bleibt der Auflauf lange heiß.'),
+  'kichererbsen-curry': r('Mildes Kichererbsen-Curry mit Reis', m, true, 20, 35, [
+    ['Reis', 250, 'g', T], ['Kichererbsen', 2, 'Dose', T], ['Kokosmilch', 1, 'Dose', T], ['Stückige Tomaten', 1, 'Dose', T], ['Möhren', 300, 'g', O], ['Spinat, tiefgekühlt', 300, 'g', E], ['Zwiebeln', 1, 'Stück', O], ['Currypulver, mild', 2, 'TL', T], ['Öl', 1, 'EL', T], ['Salz', null, '', T]],
+    ['Reis nach Packungsangabe kochen.', 'Zwiebel würfeln, Möhren in dünne Scheiben schneiden. Beides im Öl 5 Minuten braten, Currypulver kurz unterrühren.', 'Tomaten, Kokosmilch und Spinat zugeben und 12 Minuten köcheln lassen, bis die Möhren weich sind.', 'Kichererbsen abgießen, abspülen und 5 Minuten mitkochen. Mit Salz abschmecken und mit Reis servieren.'],
+    'Für das jüngere Kind die Kichererbsen leicht zerdrücken.'),
+  'haehnchen-vom-blech': r('Hähnchen vom Blech mit Kartoffeln und Gemüse', m, true, 20, 55, [
+    ['Hähnchenbrustfilet', 400, 'g', F], ['Kartoffeln, festkochend', 1000, 'g', O], ['Paprika', 2, 'Stück', O], ['Zucchini', 300, 'g', O], ['Naturjoghurt', 200, 'g', K], ['Paprikapulver', 2, 'TL', T], ['Öl', 3, 'EL', T], ['Salz', null, '', T], ['Pfeffer', null, '', T]],
+    ['Backofen auf 200 °C Ober-/Unterhitze vorheizen. Kartoffeln waschen, klein würfeln, mit 1 EL Öl und Salz auf einem Blech mischen und 20 Minuten backen.', 'Paprika und Zucchini in Stücke schneiden. Danach das Hähnchen auf einem eigenen Brett in große Würfel schneiden und mit dem restlichen Öl, Paprikapulver, Salz und Pfeffer mischen.', 'Gemüse und Hähnchen auf das Blech geben und weitere 20 bis 25 Minuten backen, bis das Hähnchen innen ganz weiß ist.', 'Joghurt mit etwas Salz verrühren und dazu reichen.'],
+    'Das Hähnchen für das jüngere Kind klein schneiden.'),
+  'frikadellen-moehrenstampf': r('Frikadellen mit Möhren-Kartoffel-Stampf', m, true, 30, 45, [
+    ['Rinderhackfleisch', 400, 'g', F], ['Haferflocken', 50, 'g', T], ['Eier', 1, 'Stück', K], ['Zwiebeln', 1, 'Stück', O], ['Senf', 1, 'TL', T], ['Kartoffeln, mehligkochend', 800, 'g', O], ['Möhren', 500, 'g', O], ['Milch', 150, 'ml', K], ['Butter', 20, 'g', K], ['Öl', 2, 'EL', T], ['Salz', null, '', T], ['Pfeffer', null, '', T]],
+    ['Kartoffeln und Möhren schälen und klein schneiden. In Salzwasser etwa 20 Minuten weich kochen.', 'Zwiebel sehr fein würfeln. Mit Hackfleisch, Haferflocken, Ei, Senf, Salz und Pfeffer verkneten und 5 Minuten stehen lassen.', 'Acht flache Frikadellen formen. Im Öl bei mittlerer Hitze 5 bis 6 Minuten je Seite braten, bis sie innen nirgends mehr rosa sind.', 'Kartoffeln und Möhren abgießen, mit Milch und Butter zerstampfen und abschmecken.'],
+    'Beim Formen können beide helfen. Danach gründlich Hände waschen.'),
+  'nudeln-lachs-erbsen': r('Nudeln mit Lachs und Erbsen', m, true, 20, 25, [
+    ['Vollkornnudeln', 350, 'g', T], ['Lachsfilet', 400, 'g', I], ['Erbsen, tiefgekühlt', 300, 'g', E], ['Zwiebeln', 1, 'Stück', O], ['Gemüsebrühe', 200, 'ml', T], ['Frischkäse', 150, 'g', K], ['Zitronensaft', 1, 'EL', T], ['Öl', 1, 'EL', T], ['Salz', null, '', T], ['Pfeffer', null, '', T]],
+    ['Nudeln nach Packungsangabe kochen.', 'Zwiebel fein würfeln. Lachs in Würfel schneiden und dabei auf Gräten prüfen.', 'Zwiebel im Öl 3 Minuten anschwitzen. Brühe und Frischkäse einrühren, Erbsen zugeben und aufkochen.', 'Lachs in die Soße legen und bei kleiner Hitze 6 bis 8 Minuten garen, bis er innen nicht mehr glasig ist.', 'Mit Zitronensaft, Salz und Pfeffer abschmecken und die Nudeln unterheben.'],
+    'Den Fisch auf dem Teller noch einmal auf Gräten prüfen.'),
+  'seelachs-tomatensosse': r('Seelachs in Tomatensoße mit Reis', m, true, 20, 35, [
+    ['Seelachsfilet ohne Gräten, tiefgekühlt', 600, 'g', I], ['Reis', 250, 'g', T], ['Stückige Tomaten', 2, 'Dose', T], ['Zucchini', 300, 'g', O], ['Zwiebeln', 1, 'Stück', O], ['Oregano', 1, 'TL', T], ['Öl', 2, 'EL', T], ['Salz', null, '', T], ['Pfeffer', null, '', T]],
+    ['Am Vorabend: Fisch in einer abgedeckten Schüssel im Kühlschrank auftauen lassen.', 'Reis nach Packungsangabe kochen.', 'Zwiebel und Zucchini würfeln und im Öl 5 Minuten braten. Tomaten und Oregano zugeben und 10 Minuten köcheln lassen. Abschmecken.', 'Auftauwasser wegschütten und den Fisch trocken tupfen. In Stücke schneiden, salzen, in die Soße legen und zugedeckt 8 bis 10 Minuten garen, bis er leicht zerfällt.', 'Mit Reis servieren.'],
+    'Den Fisch auf dem Teller zerteilen und auf Gräten prüfen, auch wenn „ohne Gräten“ auf der Packung steht.'),
+  'kartoffel-brokkoli-auflauf': r('Kartoffel-Brokkoli-Auflauf', m, true, 25, 65, [
+    ['Kartoffeln, festkochend', 1000, 'g', O], ['Brokkoli', 500, 'g', O], ['Milch', 250, 'ml', K], ['Eier', 3, 'Stück', K], ['Käse, gerieben', 150, 'g', K], ['Salz', null, '', T], ['Pfeffer', null, '', T]],
+    ['Backofen auf 200 °C Ober-/Unterhitze vorheizen. Kartoffeln schälen und in dünne Scheiben schneiden. In Salzwasser 8 Minuten vorkochen.', 'Brokkoli in Röschen teilen und die letzten 3 Minuten mitkochen. Alles abgießen und in eine Auflaufform geben.', 'Milch, Eier, Salz und Pfeffer verquirlen und darübergießen. Mit Käse bestreuen.', '30 bis 35 Minuten backen, bis die Kartoffeln weich sind und das Ei fest ist.']),
+  'linsen-spaetzle': r('Linsen mit Spätzle', m, true, 20, 55, [
+    ['Tellerlinsen', 250, 'g', T], ['Spätzle aus dem Kühlregal', 500, 'g', K], ['Möhren', 300, 'g', O], ['Lauch', 1, 'Stück', O], ['Zwiebeln', 1, 'Stück', O], ['Gemüsebrühe', 900, 'ml', T], ['Tomatenmark', 1, 'EL', T], ['Essig', 2, 'EL', T], ['Öl', 1, 'EL', T], ['Salz', null, '', T], ['Pfeffer', null, '', T]],
+    ['Zwiebel und Möhren klein würfeln. Lauch längs halbieren, gründlich waschen und in dünne Ringe schneiden. Linsen in einem Sieb abspülen.', 'Gemüse im Öl 5 Minuten anbraten, Tomatenmark kurz mitrösten.', 'Linsen und Brühe zugeben. Zugedeckt bei kleiner Hitze 30 bis 40 Minuten kochen, bis die Linsen weich sind. Bei Bedarf etwas Wasser nachgießen.', 'Spätzle nach Packungsangabe zubereiten.', 'Linsen mit Essig, Salz und Pfeffer abschmecken und mit den Spätzle servieren.'],
+    'Für die Kinder den Essig erst am Schluss und sparsam zugeben.'),
+  'gebratener-reis-ei': r('Gebratener Reis mit Ei und Gemüse', m, true, 25, 35, [
+    ['Reis', 250, 'g', T], ['Eier', 5, 'Stück', K], ['Möhren', 200, 'g', O], ['Paprika', 1, 'Stück', O], ['Erbsen, tiefgekühlt', 200, 'g', E], ['Zwiebeln', 1, 'Stück', O], ['Sojasoße', 2, 'EL', T], ['Öl', 3, 'EL', T]],
+    ['Reis nach Packungsangabe kochen.', 'Zwiebel und Paprika klein würfeln, Möhren raspeln. Im Öl in einer großen Pfanne 6 Minuten braten. Erbsen zugeben und 3 Minuten mitbraten.', 'Gemüse an den Rand schieben. Eier verquirlen, in die Mitte gießen und unter Rühren braten, bis sie ganz fest sind.', 'Reis und Sojasoße zugeben, alles mischen und 3 Minuten braten.'],
+    'Sojasoße ist salzig. Für die Kinder erst eine Portion ohne herausnehmen.'),
+  'putengeschnetzeltes': r('Putengeschnetzeltes mit Champignons und Nudeln', m, true, 25, 30, [
+    ['Putenbrustfilet', 400, 'g', F], ['Vollkornnudeln', 350, 'g', T], ['Champignons', 300, 'g', O], ['Möhren', 200, 'g', O], ['Zwiebeln', 1, 'Stück', O], ['Gemüsebrühe', 250, 'ml', T], ['Frischkäse', 150, 'g', K], ['Öl', 2, 'EL', T], ['Salz', null, '', T], ['Pfeffer', null, '', T]],
+    ['Zwiebel würfeln, Champignons und Möhren in dünne Scheiben schneiden. Danach das Fleisch auf einem eigenen Brett in Streifen schneiden.', 'Nudeln nach Packungsangabe kochen.', 'Fleisch in 1 EL Öl 5 bis 7 Minuten braten, bis es innen ganz weiß ist. Herausnehmen.', 'Gemüse im restlichen Öl 5 Minuten braten. Brühe zugeben und zugedeckt 6 Minuten garen.', 'Frischkäse einrühren, Fleisch zugeben, heiß werden lassen und abschmecken.'],
+    'Wer keine Pilze mag, bekommt Fleisch, Möhren und Soße ohne.'),
+  'wraps-hackfleisch': r('Wraps mit Hackfleisch, Bohnen und Gemüse', ma, true, 25, 25, [
+    ['Weizentortillas', 8, 'Stück', B], ['Rinderhackfleisch', 300, 'g', F], ['Kidneybohnen', 1, 'Dose', T], ['Mais', 1, 'Dose', T], ['Paprika', 1, 'Stück', O], ['Gurken', 0.5, 'Stück', O], ['Käse, gerieben', 100, 'g', K], ['Naturjoghurt', 150, 'g', K], ['Tomatenmark', 2, 'EL', T], ['Paprikapulver', 1, 'TL', T], ['Öl', 1, 'EL', T], ['Salz', null, '', T]],
+    ['Paprika und Gurke in dünne Streifen schneiden. Bohnen und Mais abgießen und abspülen.', 'Hackfleisch im Öl 6 bis 8 Minuten krümelig braten, bis es nirgends mehr rosa ist. Tomatenmark, Paprikapulver, Bohnen und 100 ml Wasser zugeben, 5 Minuten köcheln lassen und salzen.', 'Tortillas kurz in einer Pfanne ohne Fett erwärmen.', 'Alles in Schälchen auf den Tisch stellen. Jeder belegt und rollt selbst.'],
+    'Für das jüngere Kind den Wrap in kurze Stücke schneiden.'),
+  'spinat-kartoffeln-ei': r('Spinat mit Kartoffeln und Ei', m, true, 15, 35, [
+    ['Kartoffeln, festkochend', 1000, 'g', O], ['Spinat, tiefgekühlt', 750, 'g', E], ['Eier', 6, 'Stück', K], ['Zwiebeln', 1, 'Stück', O], ['Milch', 100, 'ml', K], ['Öl', 1, 'EL', T], ['Salz', null, '', T], ['Pfeffer', null, '', T]],
+    ['Kartoffeln schälen und in Salzwasser etwa 20 Minuten kochen.', 'Eier 9 bis 10 Minuten hart kochen, kalt abschrecken und schälen.', 'Zwiebel fein würfeln und im Öl anschwitzen. Spinat zugeben, zugedeckt auftauen und heiß werden lassen. Milch einrühren und abschmecken.']),
+  'milchreis-aepfel': r('Milchreis mit warmen Äpfeln', m, true, 15, 45, [
+    ['Milchreis', 250, 'g', T], ['Milch', 1000, 'ml', K], ['Äpfel', 4, 'Stück', O], ['Butter', 10, 'g', K], ['Zimt', null, '', T], ['Salz', null, '', T]],
+    ['Milch mit einer Prise Salz aufkochen. Reis einrühren und bei kleinster Hitze zugedeckt 30 bis 35 Minuten quellen lassen. Dabei öfter umrühren.', 'Äpfel waschen und klein würfeln. Mit Butter und 3 EL Wasser zugedeckt 8 Minuten weich dünsten.', 'Milchreis mit Äpfeln und Zimt servieren.'],
+    'Die Äpfel süßen mit. Vor dem Essen gut abkühlen lassen.'),
+
+  'brotzeit-ei-radieschen': r('Brotzeit mit Ei und Radieschen', a, false, 10, 15, [
+    ['Vollkornbrot', 400, 'g', B], ['Eier', 4, 'Stück', K], ['Radieschen', 1, 'Bund', O], ['Frischkäse', 150, 'g', K]],
+    ['Eier 9 bis 10 Minuten hart kochen, kalt abschrecken und schälen.', 'Radieschen waschen und in dünne Scheiben schneiden.', 'Brot mit Frischkäse bestreichen und mit Ei und Radieschen belegen.'],
+    'Radieschen für das jüngere Kind sehr dünn schneiden, ganze sind zum Verschlucken gefährlich.'),
+  'brotzeit-kraeuterdip': r('Brotzeit mit Gemüse und Kräuterdip', a, false, 15, 15, [
+    ['Vollkornbrot', 400, 'g', B], ['Magerquark', 250, 'g', K], ['Naturjoghurt', 100, 'g', K], ['Schnittlauch', 1, 'Bund', O], ['Möhren', 200, 'g', O], ['Paprika', 1, 'Stück', O], ['Gurken', 1, 'Stück', O], ['Salz', null, '', T]],
+    ['Quark und Joghurt glatt rühren. Schnittlauch in Röllchen schneiden, unterheben und salzen.', 'Möhren schälen. Möhren, Paprika und Gurke in Stifte schneiden.', 'Mit Brot servieren.'],
+    'Für das jüngere Kind die Möhren raspeln oder in sehr dünne Stifte schneiden, an harten Stücken können kleine Kinder sich verschlucken.'),
+  'wraps-frischkaese': r('Kalte Wraps mit Frischkäse und Gemüse', a, false, 15, 15, [
+    ['Weizentortillas', 6, 'Stück', B], ['Frischkäse', 200, 'g', K], ['Käse in Scheiben', 120, 'g', K], ['Möhren', 200, 'g', O], ['Gurken', 1, 'Stück', O]],
+    ['Möhren schälen und raspeln, Gurke in dünne Streifen schneiden.', 'Tortillas mit Frischkäse bestreichen, mit Käse und Gemüse belegen und fest aufrollen.', 'In Stücke schneiden.'], 'Bestreichen und Rollen können beide selbst.'),
+  'couscous-salat': r('Couscous-Salat mit Kichererbsen und Feta', a, false, 20, 20, [
+    ['Couscous', 250, 'g', T], ['Kichererbsen', 1, 'Dose', T], ['Cocktailtomaten', 250, 'g', O], ['Gurken', 1, 'Stück', O], ['Paprika', 1, 'Stück', O], ['Feta', 200, 'g', K], ['Zitronensaft', 3, 'EL', T], ['Öl', 3, 'EL', T], ['Salz', null, '', T], ['Pfeffer', null, '', T]],
+    ['Couscous nach Packungsangabe mit kochendem Wasser übergießen, quellen lassen und auflockern.', 'Tomaten vierteln, Gurke, Paprika und Feta klein würfeln. Kichererbsen abgießen und abspülen.', 'Alles mit Zitronensaft und Öl mischen und abschmecken.'],
+    'Tomaten für das jüngere Kind immer vierteln, ganze sind zum Verschlucken gefährlich.'),
+  'ueberbackene-brote': r('Überbackene Brote mit Tomate und Käse', a, true, 10, 25, [
+    ['Vollkornbrot', 400, 'g', B], ['Frischkäse', 100, 'g', K], ['Tomaten', 4, 'Stück', O], ['Käse, gerieben', 150, 'g', K], ['Oregano', 1, 'TL', T], ['Gurken', 1, 'Stück', O]],
+    ['Backofen auf 200 °C Ober-/Unterhitze vorheizen.', 'Brote mit Frischkäse bestreichen, mit Tomatenscheiben belegen und mit Oregano und Käse bestreuen.', '10 bis 12 Minuten backen, bis der Käse geschmolzen ist. Gurke in Scheiben dazu reichen.'], 'Belegen können beide selbst.'),
+  'nudelsuppe-gemuese': r('Nudelsuppe mit Gemüse', a, true, 15, 25, [
+    ['Suppennudeln', 200, 'g', T], ['Möhren', 300, 'g', O], ['Lauch', 1, 'Stück', O], ['Erbsen, tiefgekühlt', 200, 'g', E], ['Gemüsebrühe', 1500, 'ml', T], ['Öl', 1, 'EL', T], ['Vollkornbrot', 200, 'g', B]],
+    ['Möhren schälen und in dünne Scheiben schneiden. Lauch längs halbieren, gründlich waschen und in dünne Ringe schneiden.', 'Beides im Öl 3 Minuten anschwitzen. Brühe zugeben, aufkochen und 5 Minuten kochen.', 'Nudeln und Erbsen zugeben und so lange kochen, bis die Nudeln weich sind. Mit Brot servieren.'], 'Vor dem Essen gut abkühlen lassen.'),
+  'kuerbissuppe': r('Kürbissuppe mit Brot', ma, true, 20, 40, [
+    ['Hokkaidokürbis', 1000, 'g', O], ['Möhren', 200, 'g', O], ['Kartoffeln, mehligkochend', 200, 'g', O], ['Zwiebeln', 1, 'Stück', O], ['Gemüsebrühe', 900, 'ml', T], ['Milch', 150, 'ml', K], ['Öl', 1, 'EL', T], ['Vollkornbrot', 300, 'g', B], ['Salz', null, '', T], ['Pfeffer', null, '', T]],
+    ['Kürbis waschen, halbieren und die Kerne entfernen. Mit Schale würfeln. Möhren, Kartoffeln und Zwiebel schälen und würfeln.', 'Zwiebel im Öl anschwitzen. Restliches Gemüse und Brühe zugeben und zugedeckt 20 Minuten kochen, bis alles weich ist.', 'Pürieren, Milch einrühren und abschmecken. Mit Brot servieren.'],
+    'Gut abkühlen lassen. Kürbis gibt es vor allem von Herbst bis Winter.'),
 };
 
 // Beispielwoche aus dem Plan, Montag bis Sonntag: Frühstück, Mittag, Abend

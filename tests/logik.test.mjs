@@ -29,6 +29,17 @@ test('Startrezepte: alle Angaben gültig, Beispielwoche vollständig', () => {
   assert.equal(b.fisch, 1); assert.equal(b.huelsen, 2); assert.equal(b.fleisch, 225);
 });
 
+test('Rezepte: Namen eindeutig, gleiche Zutat immer in derselben Abteilung', () => {
+  const namen = Object.values(R).map(r => r.name.toLowerCase()), abteilung = {};
+  assert.equal(new Set(namen).size, namen.length);
+  for (const r of Object.values(R)) for (const z of r.zutaten) { assert.equal(abteilung[z.name] ||= z.abteilung, z.abteilung, z.name); assert.equal(L.zutatName(z.name), z.name); }
+});
+
+test('Neue Rezepte: Vorhandenes, Gelöschtes und Gleichnamiges wird nicht noch einmal angeboten', () => {
+  const da = { a: { name: 'Geändert' }, b: { name: 'B', archiviert: true }, x: { name: ' c ' } };
+  assert.deepEqual(L.neueRezepte({ a: { name: 'A' }, b: { name: 'B' }, c: { name: 'C' }, d: { name: 'D' } }, da).map(([id]) => id), ['d']);
+});
+
 test('Gleiche Zutaten werden trotz anderer Einheit und Schreibweise addiert und auf Personen umgerechnet', () => {
   const plan = { [MO]: { mittag: mahl('a'), abend: mahl('b', { portionen: 8 }) } };
   const l = L.einkaufsliste(L.bedarf(plan, mini, MO, 7, 4), {}, MO, 7);
