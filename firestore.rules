@@ -1,0 +1,17 @@
+rules_version = '2';
+// Zugang haben nur Google-Konten, deren E-Mail-Adresse als Dokument in der Sammlung „zugang“ steht.
+// Diese Dokumente werden ausschließlich von Hand in der Firebase-Konsole angelegt.
+// So steht keine E-Mail-Adresse in diesem öffentlichen Repository.
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function freigeschaltet() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && exists(/databases/$(db)/documents/zugang/$(request.auth.token.email));
+    }
+    match /{sammlung}/{dokument} {
+      allow read, write: if sammlung in ['rezepte', 'plan', 'haken', 'eigene', 'einstellungen', 'personen']
+        && freigeschaltet();
+    }
+  }
+}

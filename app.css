@@ -1,0 +1,135 @@
+@font-face { font-family: Figtree; src: url(fonts/figtree.woff2) format('woff2'); font-weight: 300 900; font-display: swap; }
+:root {
+  color-scheme: light dark;
+  --bete: light-dark(#7b1e4e, #56143a); --bete-text: light-dark(#7b1e4e, #f0a3c8);
+  --moehre: light-dark(#e8730c, #ff9a3d); --blatt: light-dark(#2f7a35, #7fce82);
+  --grund: light-dark(#fff, #1a1217); --flaeche: light-dark(#f8f1f5, #281c23); --tinte: light-dark(#2a1420, #f6ebf1);
+  --leise: light-dark(#6d5562, #c0a7b4); --linie: light-dark(#e6d8df, #45333d); --rot: light-dark(#b3261e, #ff9d94);
+}
+:root[data-theme=light] { color-scheme: light } :root[data-theme=dark] { color-scheme: dark }
+* { box-sizing: border-box; min-width: 0 }
+html { height: 100%; -webkit-text-size-adjust: 100% }
+body { margin: 0; min-height: 100%; background: var(--grund); color: var(--tinte); font: 16px/1.45 Figtree, system-ui, sans-serif; overflow-x: clip }
+h1, h2, h3, p, ul, ol { margin: 0 } ul, ol { padding: 0; list-style: none }
+h1 { font-size: 26px; line-height: 1.1; font-weight: 800; letter-spacing: -.01em }
+h2 { font-size: 20px; line-height: 1.2; font-weight: 750 } h3 { font-size: 16px; font-weight: 700 }
+button, input, select, textarea { font: inherit; color: inherit }
+button { cursor: pointer; border: 0; background: none; padding: 0; text-align: inherit }
+:focus-visible { outline: 3px solid var(--moehre); outline-offset: 2px }
+a { color: var(--bete-text) }
+.leise { color: var(--leise); font-size: 14px }
+.laden { padding: 40vh 20px 0; text-align: center; color: var(--leise) }
+svg.i { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none }
+
+.knopf { min-height: 44px; padding: 10px 16px; border-radius: 10px; font-weight: 650; background: var(--flaeche); color: var(--bete-text); display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none }
+.knopf.haupt { background: var(--bete); color: #fff } .knopf.gefahr { color: var(--rot) }
+.knopf:disabled { opacity: .5; cursor: default }
+.rund { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; flex: none }
+.reihe { display: flex; flex-wrap: wrap; gap: 8px; align-items: center }
+.fuell { flex: 1 }
+
+/* Kopf und Navigation */
+header { background: var(--bete); color: #fff; padding: calc(14px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 14px max(16px, env(safe-area-inset-left, 0px)) }
+.breit { max-width: 1160px; margin-inline: auto; width: 100% }
+main.breit { max-width: 1192px }
+header .breit { display: flex; align-items: center; gap: 12px; min-height: 44px }
+nav { position: fixed; z-index: 5; inset: auto 0 0; background: var(--grund); border-top: 1px solid var(--linie); display: grid; grid-template-columns: repeat(4, 1fr); padding-bottom: env(safe-area-inset-bottom, 0px) }
+nav a { display: grid; justify-items: center; gap: 2px; padding: 8px 2px 7px; font-size: 13px; font-weight: 600; color: var(--leise); text-decoration: none; position: relative }
+nav a[aria-current] { color: var(--bete-text) } nav a[aria-current] svg { stroke-width: 2.6 }
+nav b { position: absolute; top: 4px; left: calc(50% + 7px); background: var(--moehre); color: #2a1420; border-radius: 9px; font-size: 12px; line-height: 18px; min-width: 18px; padding: 0 5px; text-align: center }
+main { padding: 16px max(16px, env(safe-area-inset-right, 0px)) calc(96px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)) }
+.hinweis { background: light-dark(#fff0df, #40290f); padding: 10px 16px; font-size: 14px }
+
+/* Woche */
+.wochenkopf { display: flex; align-items: center; gap: 4px; margin-bottom: 12px }
+.wochenkopf h2 { flex: 1; text-align: center }
+.tag { border-top: 1px solid var(--linie); padding: 14px 0 }
+.tag > h3 { display: flex; gap: 8px; align-items: baseline; margin-bottom: 4px }
+.tag > h3 span { font-weight: 500; color: var(--leise); font-size: 14px }
+.tag.heute { background: var(--flaeche); margin-inline: -16px; padding-inline: 16px; border-color: transparent; border-radius: 14px }
+.tag.heute + .tag { border-color: transparent }
+.tag.heute h3 { color: var(--bete-text) }
+.mahl { display: grid; grid-template-columns: 84px 1fr auto; gap: 10px; align-items: center; width: 100%; min-height: 48px; padding: 6px 0 }
+.mahl small { font-size: 14px; color: var(--leise) }
+.mahl strong { font-weight: 600; line-height: 1.25 }
+.mahl.mittag strong { font-weight: 750 }
+.mahl.leer strong { color: var(--bete-text); font-weight: 600 }
+.mahl.aus strong { text-decoration: line-through; color: var(--leise) }
+.zeit { font-size: 14px; color: var(--leise); white-space: nowrap }
+.bilanz { display: grid; gap: 6px 24px; padding: 16px 0; border-top: 1px solid var(--linie) }
+.bilanz li { display: flex; gap: 8px; align-items: center } .bilanz svg { width: 20px; height: 20px }
+.gut { color: var(--blatt) } .offen { color: var(--moehre) }
+
+/* Sterne */
+.stern { fill: var(--linie); stroke: none; width: 20px; height: 20px; flex: none } .stern.an { fill: var(--moehre) }
+.schnitt { display: inline-flex; align-items: center; gap: 3px; font-weight: 650; font-size: 14px; white-space: nowrap } .schnitt .stern { width: 16px; height: 16px }
+.sterne { display: flex } .sterne button { width: 40px; height: 44px; display: grid; place-items: center } .sterne .stern { width: 28px; height: 28px }
+.wertung { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 8px }
+
+/* Listen */
+.suche { width: 100%; min-height: 46px; border: 1px solid var(--linie); border-radius: 12px; background: var(--grund); padding: 8px 14px; font-size: 16px }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0 }
+.chip { min-height: 40px; padding: 6px 14px; border-radius: 20px; background: var(--flaeche); font-weight: 600; font-size: 15px }
+.chip[aria-pressed=true] { background: var(--bete); color: #fff }
+.rezepte li { border-top: 1px solid var(--linie) }
+.rezepte button { width: 100%; padding: 12px 0; display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; min-height: 64px; align-content: center }
+.rezepte strong { font-weight: 650 } .rezepte .leise { grid-column: 1/-1 }
+
+/* Einkauf */
+.abteilung { margin-top: 20px } .abteilung h3 { color: var(--bete-text); padding-bottom: 6px }
+.ware { display: grid; grid-template-columns: 1fr auto; align-items: center; border-top: 1px solid var(--linie) }
+.ware > button:first-child { display: grid; grid-template-columns: 28px 1fr auto; gap: 2px 12px; align-items: center; padding: 10px 0; min-height: 56px; width: 100% }
+.kasten { width: 26px; height: 26px; border: 2px solid var(--leise); border-radius: 8px; display: grid; place-items: center }
+.ware.fertig .kasten { background: var(--blatt); border-color: var(--blatt); color: var(--grund) } .kasten svg { width: 18px; height: 18px; stroke-width: 3 }
+.ware strong { font-weight: 650 } .ware .menge { font-weight: 650; white-space: nowrap }
+.ware .leise { grid-column: 2/-1; line-height: 1.3 }
+.ware.fertig strong, .ware.fertig .menge { color: var(--leise); font-weight: 500 }
+.schonda { margin-left: 10px; min-height: 44px; padding: 6px 10px; border-radius: 10px; font-size: 14px; font-weight: 600; background: var(--flaeche); color: var(--blatt) }
+.neu { display: flex; gap: 8px; margin: 14px 0 }
+details { border-top: 1px solid var(--linie); margin-top: 20px; padding-top: 6px } summary { cursor: pointer; font-weight: 700; padding: 11px 0; min-height: 44px }
+
+/* Blatt */
+dialog { border: 0; padding: 0; background: var(--grund); color: var(--tinte); width: 100%; max-width: 620px; margin: auto auto 0; border-radius: 20px 20px 0 0; max-height: 92dvh; overflow-y: auto; overscroll-behavior: contain }
+dialog::backdrop { background: rgb(35 8 23 / .55) }
+.blattkopf { position: sticky; top: 0; z-index: 2; background: var(--grund); display: flex; align-items: center; gap: 12px; padding: 12px 8px 8px 20px } .blattkopf h2 { flex: 1 }
+.inhalt { padding: 0 20px calc(24px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 18px }
+.zutaten li { display: grid; grid-template-columns: 96px 1fr; gap: 12px; padding: 5px 0 } .zutaten span { font-weight: 650; text-align: right }
+.schritte { counter-reset: s; display: grid; gap: 12px } .schritte li { counter-increment: s; display: grid; grid-template-columns: 24px 1fr; gap: 10px } .schritte li::before { content: counter(s); font-weight: 800; color: var(--bete-text) }
+.portion { display: inline-flex; align-items: center; background: var(--flaeche); border-radius: 22px }
+.tausch { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px }
+.ziele button { width: 100%; min-height: 48px; display: grid; grid-template-columns: 84px 1fr; gap: 10px; align-items: center; border-top: 1px solid var(--linie); padding: 6px 0 }
+label.feld { display: grid; gap: 5px; font-weight: 650 }
+input.feld, select.feld, textarea.feld { width: 100%; min-height: 44px; border: 1px solid var(--linie); border-radius: 10px; background: var(--grund); padding: 8px 12px; font-weight: 450; font-size: 16px }
+textarea.feld { min-height: 130px; line-height: 1.45; resize: vertical }
+.dreier { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; align-items: end }
+.zeile { display: grid; grid-template-columns: 1fr 1fr 44px; gap: 6px; padding: 10px 0; border-top: 1px solid var(--linie) } .zeile > :first-child { grid-column: 1/3 } .zeile > :last-child { grid-area: 1/3 }
+.zeile select.feld { padding-inline: 8px } .zeile .menge { display: grid; grid-template-columns: 1fr 1.1fr; gap: 6px }
+.haken { display: inline-flex; gap: 8px; align-items: center; min-height: 44px; font-weight: 600 } .haken input { width: 22px; height: 22px; accent-color: var(--bete) }
+.einst { display: grid; gap: 32px } .einst section { display: grid; gap: 12px; justify-items: start } .einst section > ol, .einst section > form { width: 100% }
+.sortier li { display: flex; align-items: center; border-top: 1px solid var(--linie) } .sortier span { flex: 1 }
+.leerstand { display: grid; gap: 16px; justify-items: start; padding: 24px 0; max-width: 560px }
+
+#meldung { position: fixed; z-index: 10; left: 16px; right: 16px; bottom: calc(84px + env(safe-area-inset-bottom, 0px)); margin: auto; max-width: 480px; pointer-events: none; border: 0; padding: 0; background: none }
+#meldung > div { pointer-events: auto; background: light-dark(#2a1420, #f6ebf1); color: light-dark(#fff, #2a1420); border-radius: 12px; padding: 6px 8px 6px 16px; display: flex; align-items: center; gap: 12px; min-height: 52px }
+#meldung button { font-weight: 750; padding: 10px; color: light-dark(#ffb978, #a34a00) }
+
+/* Anmeldung */
+.tuer { min-height: 100dvh; background: var(--bete); color: #fff; display: grid; align-content: center; justify-items: center; gap: 18px; padding: 24px; text-align: center }
+.tuer img { width: 128px; height: 128px } .tuer h1 { font-size: 36px } .tuer p { max-width: 36ch } .tuer .knopf { background: #fff; color: #7b1e4e; min-height: 52px; padding-inline: 24px } .tuer code { overflow-wrap: anywhere; user-select: all }
+
+@media (min-width: 760px) {
+  header { padding-block: 10px }
+  nav { position: static; display: flex; gap: 4px; background: none; border: 0; padding: 0; color: #fff }
+  nav a { display: flex; align-items: center; padding: 10px 14px; font-size: 16px; color: #fff; border-radius: 10px } nav a[aria-current] { background: #fff; color: #7b1e4e }
+  nav svg.i { display: none } nav b { position: static; margin-left: 4px }
+  main { padding-top: 24px; padding-bottom: 60px }
+  .tag { display: grid; grid-template-columns: 120px 1fr 1.25fr 1fr; gap: 16px; align-items: start; padding: 10px 0 } .tag > h3 { display: grid; gap: 0; padding-top: 8px; margin: 0 }
+  .tag.heute { margin-inline: -16px; padding-inline: 16px }
+  .mahl { grid-template-columns: 1fr; gap: 0; align-content: start; padding: 8px 10px; margin-left: -10px; border-radius: 10px; min-height: 64px } .mahl:hover { background: var(--flaeche) } .heute .mahl:hover { background: var(--grund) }
+  .bilanz { grid-template-columns: repeat(3, auto); justify-content: start }
+  .rezepte { display: grid; grid-template-columns: 1fr 1fr; column-gap: 40px } .rezepte button:hover strong { color: var(--bete-text) }
+  .einkauf { columns: 2; column-gap: 48px } .abteilung { break-inside: avoid; margin-top: 0; padding-bottom: 24px }
+  .schmal { max-width: 700px }
+  dialog { margin: auto; border-radius: 20px } #meldung { bottom: 24px }
+}
+@media (prefers-reduced-motion: no-preference) { dialog[open] { animation: hoch .18s ease-out } @keyframes hoch { from { transform: translateY(24px); opacity: .4 } } }
